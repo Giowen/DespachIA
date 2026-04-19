@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DespachIA · Prototipo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --petrol-900: #0A2540;
+    --petrol-800: #0E2F4F;
+    --petrol-700: #163D66;
+    --petrol-600: #1E5A8A;
+    --petrol-500: #3A7DB8;
+    --petrol-400: #5A9BD4;
+    --petrol-100: #D6E6F2;
+    --petrol-50:  #EBF2F8;
+    --amber-600: #B8710F;
+    --amber-500: #D4880E;
+    --amber-400: #F0A030;
+    --amber-300: #F5BD5E;
+    --amber-100: #FDE8C0;
+    --amber-50:  #FFF8ED;
+    --ink-900: #0C1824;
+    --ink-800: #1A2B3D;
+    --ink-700: #364B60;
+    --ink-500: #6A7D90;
+    --ink-400: #8A9AAB;
+    --ink-300: #B4C0CC;
+    --ink-200: #D2DAE2;
+    --ink-100: #E8ECF0;
+    --ink-50:  #F5F7FA;
+    --surface: #FFFFFF;
+    --green-600: #1A8055;
+    --green-500: #22A268;
+    --green-100: #D4F0E0;
+    --green-50:  #ECFAF2;
+    --red-600:   #B83232;
+    --red-500:   #D44040;
+    --red-100:   #FCDEDE;
+    --red-50:    #FEF2F2;
+    --purple-600: #6840B8;
+    --purple-500: #7C52D4;
+    --purple-100: #E8DEF8;
+    --purple-50:  #F5F0FF;
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow-xs: 0 1px 2px rgba(10,37,64,0.04);
+    --shadow-sm: 0 1px 4px rgba(10,37,64,0.06), 0 2px 8px rgba(10,37,64,0.04);
+    --shadow-md: 0 4px 16px rgba(10,37,64,0.08), 0 1px 4px rgba(10,37,64,0.04);
+    --shadow-lg: 0 8px 32px rgba(10,37,64,0.12), 0 2px 8px rgba(10,37,64,0.06);
+    --shadow-phone: 0 20px 60px rgba(10,37,64,0.25), 0 4px 16px rgba(10,37,64,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink-900); background: var(--ink-50); -webkit-font-smoothing: antialiased; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(160deg, #E8ECF0 0%, #D6E6F2 40%, #EBF2F8 100%);
+  }
+
+  /* Mobile view: phone + side controls */
+  .mobile-layout {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .side-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .side-controls .screen-tabs {
+    margin-top: 0;
+    flex-direction: column;
+    max-width: none;
+  }
+  .side-controls .view-toggle { margin-top: 12px; }
+  .side-controls .theme-toggle { margin-top: 4px; }
+  .side-controls .nav-hint { text-align: left; margin-top: 12px; max-width: 160px; }
+
+  /* Desktop view controls */
+  .desktop-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .brand-header { text-align: center; margin-bottom: 24px; max-width: 440px; }
+  .brand-name {
+    font-size: 13px; font-weight: 700; letter-spacing: 2.5px; color: var(--petrol-700);
+    text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .brand-name::before {
+    content: '';
+    width: 20px; height: 20px;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    border-radius: 6px;
+    transform: rotate(-8deg);
+  }
+  .brand-tag { font-size: 12px; color: var(--ink-500); margin-top: 6px; font-weight: 400; }
+
+  .phone {
+    width: 393px;
+    height: 852px;
+    background: #1A1A1E;
+    border-radius: 52px;
+    padding: 12px;
+    box-shadow: var(--shadow-phone), inset 0 0 0 1px rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 49px;
+    border: 1px solid rgba(255,255,255,0.08);
+    pointer-events: none;
+    z-index: 200;
+  }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--ink-50);
+    border-radius: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    width: 126px; height: 36px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  .status-bar {
+    height: 54px;
+    padding: 14px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-900);
+    position: relative;
+    z-index: 50;
+  }
+  .status-bar.light { color: #fff; }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons svg { width: 16px; height: 16px; }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--ink-50);
+    border-radius: 40px;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+  .screen.active { display: flex; }
+
+  /* App Header */
+  .app-header {
+    background: var(--petrol-900);
+    color: #fff;
+    padding: 56px 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .app-header::after {
+    content: '';
+    position: absolute;
+    bottom: -16px; left: 0; right: 0;
+    height: 16px;
+    background: linear-gradient(180deg, rgba(10,37,64,0.06) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .app-header-title { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+  .app-header-sub { font-size: 12px; color: var(--petrol-100); margin-top: 2px; font-weight: 400; opacity: 0.85; }
+  .app-header-btn {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; color: #fff;
+    transition: background 0.15s;
+    backdrop-filter: blur(4px);
+  }
+  .app-header-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .app-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 16px;
+    padding-bottom: 84px;
+    scroll-behavior: smooth;
+  }
+  .app-content::-webkit-scrollbar { width: 0; }
+
+  /* Metrics */
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .metric {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 6px;
+    text-align: center;
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--ink-100);
+    position: relative;
+    overflow: hidden;
+  }
+  .metric::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .metric:nth-child(1)::before { background: var(--petrol-500); }
+  .metric:nth-child(2)::before { background: var(--red-500); }
+  .metric:nth-child(3)::before { background: var(--green-500); }
+  .metric:nth-child(4)::before { background: var(--amber-500); }
+  .metric-value { font-size: 22px; font-weight: 800; color: var(--petrol-900); letter-spacing: -0.5px; }
+  .metric-label { font-size: 10px; color: var(--ink-500); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-400);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 18px 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ink-100);
+  }
+
+  /* Despacho Card */
+  .despacho-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--ink-100);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .despacho-card:active { transform: scale(0.985); box-shadow: none; }
+  .despacho-card.alert-card {
+    border-left: 3px solid var(--red-500);
+  }
+  .despacho-route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-900);
+    letter-spacing: -0.2px;
+  }
+  .route-arrow {
+    width: 18px; height: 18px;
+    color: var(--ink-300);
+    flex-shrink: 0;
+  }
+  .despacho-meta {
+    font-size: 12px;
+    color: var(--ink-500);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  .despacho-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ink-100);
+  }
+  .despacho-driver {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-700);
+  }
+  .driver-avatar {
+    width: 24px; height: 24px;
+    border-radius: 8px;
+    background: var(--petrol-50);
+    color: var(--petrol-600);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-cargando { background: var(--amber-50); color: var(--amber-600); }
+  .status-cargando .status-dot { background: var(--amber-500); }
+  .status-ruta { background: var(--petrol-50); color: var(--petrol-600); }
+  .status-ruta .status-dot { background: var(--petrol-500); }
+  .status-demora { background: var(--red-50); color: var(--red-600); }
+  .status-demora .status-dot { background: var(--red-500); animation: blink 1.5s ease infinite; }
+  .status-frontera { background: var(--purple-50); color: var(--purple-600); }
+  .status-frontera .status-dot { background: var(--purple-500); }
+  .status-entregado { background: var(--green-50); color: var(--green-600); }
+  .status-entregado .status-dot { background: var(--green-500); }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* FAB */
+  .fab {
+    position: absolute;
+    bottom: 82px;
+    right: 18px;
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    color: var(--ink-900);
+    border: none;
+    font-size: 24px;
+    font-weight: 300;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(212,136,14,0.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 20;
+    transition: all 0.15s;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: var(--surface);
+    border-top: 1px solid var(--ink-100);
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 8px 8px 0;
+    box-shadow: 0 -2px 12px rgba(10,37,64,0.04);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink-400);
+    font-size: 10px;
+    font-weight: 500;
+    transition: color 0.15s;
+    position: relative;
+  }
+  .nav-item svg { width: 22px; height: 22px; transition: all 0.15s; }
+  .nav-item.active { color: var(--petrol-700); }
+  .nav-item.active svg { stroke-width: 2.5; }
+  .nav-badge {
+    position: absolute;
+    top: 2px; right: 50%;
+    transform: translateX(12px);
+    width: 16px; height: 16px;
+    background: var(--red-500);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--surface);
+  }
+
+  /* WhatsApp preview */
+  .wa-bubble {
+    background: #DCF8C6;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border-top-left-radius: 4px;
+    font-size: 13px;
+    color: #0F3A1D;
+    line-height: 1.55;
+    position: relative;
+    box-shadow: var(--shadow-xs);
+  }
+  .wa-header {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--ink-500); font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .wa-icon {
+    width: 16px; height: 16px;
+    background: #25D366;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wa-icon svg { width: 10px; height: 10px; }
+  .wa-time { font-size: 10px; color: #6B9A6B; text-align: right; margin-top: 4px; }
+
+  /* Extraction */
+  .extraction-box {
+    background: var(--surface);
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .extraction-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-600);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .extraction-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber-500);
+    animation: blink 1.5s ease infinite;
+  }
+  .extracted-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--ink-100);
+    font-size: 13px;
+  }
+  .extracted-field:last-child { border-bottom: none; }
+  .field-label { color: var(--ink-500); font-weight: 500; }
+  .field-value { color: var(--ink-900); font-weight: 600; text-align: right; max-width: 58%; }
+  .field-check {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--green-100);
+    color: var(--green-600);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-left: 6px; flex-shrink: 0;
+  }
+  .field-check svg { width: 10px; height: 10px; }
+
+  /* Buttons */
+  .primary-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--petrol-700), var(--petrol-800));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(10,37,64,0.2);
+    letter-spacing: -0.1px;
+  }
+  .primary-btn:active { transform: scale(0.98); }
+  .secondary-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--ink-500);
+    border: none;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  /* Detail status */
+  .detail-status-bar {
+    background: var(--surface);
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .detail-status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .detail-status-label { font-size: 11px; color: var(--ink-500); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .detail-status-text { font-size: 16px; font-weight: 700; color: var(--ink-900); margin-top: 2px; }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--ink-100);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--petrol-500), var(--purple-500));
+    transition: width 0.6s ease;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 9px;
+    color: var(--ink-400);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--ink-200);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px; top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2.5px solid var(--petrol-500);
+    z-index: 1;
+  }
+  .timeline-item.done::before {
+    background: var(--petrol-500);
+    border-color: var(--petrol-500);
+  }
+  .timeline-item.current::before {
+    background: var(--amber-500);
+    border-color: var(--amber-600);
+    box-shadow: 0 0 0 4px var(--amber-100);
+  }
+  .timeline-item.future::before {
+    background: var(--ink-100);
+    border-color: var(--ink-200);
+  }
+  .timeline-time {
+    font-size: 11px;
+    color: var(--ink-400);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .tag-origen { background: var(--petrol-50); color: var(--petrol-600); }
+  .tag-coord { background: var(--green-50); color: var(--green-600); }
+  .tag-pesaje { background: var(--amber-50); color: var(--amber-600); }
+  .tag-demora { background: var(--red-50); color: var(--red-600); }
+  .tag-frontera { background: var(--purple-50); color: var(--purple-600); }
+  .timeline-content {
+    background: var(--surface);
+    border: 1px solid var(--ink-100);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink-700);
+    line-height: 1.5;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Container mock */
+  .container-mock {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(180deg, #B8D4E8 0%, #B8D4E8 45%, #D2C4A0 45%, #C8B890 100%);
+    border-radius: var(--radius-sm);
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .container-body {
+    position: absolute;
+    left: 12%; right: 12%;
+    top: 20%; bottom: 20%;
+    background: linear-gradient(180deg, #D9A020, #C89018);
+    border: 2px solid #8B6914;
+    border-radius: 2px;
+  }
+  .container-text {
+    position: absolute;
+    top: 28%; left: 50%;
+    transform: translateX(-50%);
+    color: #1a1a1a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    font-family: 'Inter', monospace;
+  }
+  .container-doors {
+    position: absolute; top: 0; left: 50%; bottom: 0; width: 2px; background: #8B6914;
+  }
+  .container-workers {
+    position: absolute; bottom: 8px; left: 20%;
+    display: flex; gap: 8px;
+  }
+  .worker {
+    width: 12px; height: 24px;
+    position: relative;
+  }
+  .worker::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: #F0D0A0;
+    border-radius: 50%;
+  }
+  .worker::after {
+    content: '';
+    position: absolute;
+    top: 8px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 14px;
+    background: #3070B0;
+    border-radius: 2px;
+  }
+
+  /* Voice note */
+  .voice-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #ECF5E4, #E4F0DA);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+  }
+  .voice-play {
+    width: 30px; height: 30px;
+    background: var(--green-500); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .voice-bars {
+    flex: 1; height: 20px;
+    display: flex; align-items: center; gap: 1.5px;
+  }
+  .voice-bars span {
+    width: 2px;
+    background: var(--green-500);
+    border-radius: 1px;
+    opacity: 0.6;
+  }
+  .voice-bars span:nth-child(-n+12) { opacity: 1; }
+  .voice-duration { font-size: 11px; color: var(--ink-400); font-weight: 500; }
+  .transcript {
+    font-style: italic;
+    color: var(--ink-500);
+    font-size: 12px;
+    margin-top: 8px;
+    padding-left: 10px;
+    border-left: 2px solid var(--ink-200);
+    line-height: 1.5;
+  }
+
+  /* Info chip in timeline */
+  .info-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .info-chip.warn { background: var(--amber-50); color: var(--amber-600); border: 1px solid var(--amber-100); }
+  .info-chip.danger { background: var(--red-50); color: var(--red-600); border: 1px solid var(--red-100); }
+  .info-chip.success { background: var(--green-50); color: var(--green-600); border: 1px solid var(--green-100); }
+
+  /* Balanza mock */
+  .balanza-mock {
+    width: 100%;
+    background: linear-gradient(180deg, #F0F3F8, #E8ECF2);
+    border: 1px solid var(--ink-200);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    color: #1E3A5F;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+  .balanza-mock h4 { font-size: 11px; text-align: center; letter-spacing: 1.5px; margin-bottom: 8px; border-bottom: 1px dashed #1E3A5F; padding-bottom: 6px; }
+  .balanza-mock .row { display: flex; justify-content: space-between; }
+  .balanza-mock .row strong { font-weight: 700; }
+  .balanza-peso {
+    border-top: 1px dashed #1E3A5F;
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 12px;
+  }
+
+  /* Search */
+  .search-bar {
+    background: var(--surface);
+    border: 1.5px solid var(--ink-200);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.15s;
+  }
+  .search-bar:focus-within { border-color: var(--petrol-500); }
+  .search-bar input {
+    flex: 1; border: none; outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--ink-900);
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .search-bar input::placeholder { color: var(--ink-300); }
+  .search-bar svg { width: 18px; height: 18px; color: var(--ink-400); }
+
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+  .filter-chips::-webkit-scrollbar { height: 0; }
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink-200);
+    font-size: 12px;
+    color: var(--ink-700);
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .chip.active {
+    background: var(--petrol-700);
+    color: #fff;
+    border-color: var(--petrol-700);
+  }
+
+  .doc-result {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--ink-100);
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: all 0.15s;
+  }
+  .doc-result:active { transform: scale(0.985); }
+  .doc-thumb {
+    width: 50px; height: 50px;
+    border-radius: var(--radius-sm);
+    background: var(--petrol-50);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--petrol-600);
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-title { font-size: 13px; font-weight: 600; color: var(--ink-900); margin-bottom: 2px; letter-spacing: -0.1px; }
+  .doc-meta { font-size: 11px; color: var(--ink-500); line-height: 1.4; }
+  .doc-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .export-banner {
+    background: linear-gradient(135deg, var(--amber-50), #FFF0D8);
+    border: 1px solid var(--amber-300);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .export-text {
+    flex: 1;
+    font-size: 12px;
+    color: var(--amber-600);
+    font-weight: 500;
+  }
+  .export-text strong { color: var(--ink-900); display: block; font-size: 13px; margin-bottom: 1px; font-weight: 700; }
+  .export-btn {
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    color: var(--ink-900);
+    border: none;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Alert cards */
+  .alert-card-full {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--ink-100);
+    border-left: 3px solid var(--red-500);
+  }
+  .alert-card-full.warn { border-left-color: var(--amber-500); }
+  .alert-card-full.info { border-left-color: var(--petrol-500); }
+  .alert-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .alert-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .alert-icon.red { background: var(--red-50); color: var(--red-500); }
+  .alert-icon.amber { background: var(--amber-50); color: var(--amber-600); }
+  .alert-icon.blue { background: var(--petrol-50); color: var(--petrol-600); }
+  .alert-title { font-size: 13px; font-weight: 700; color: var(--ink-900); }
+  .alert-time { font-size: 10px; color: var(--ink-400); margin-top: 1px; }
+  .alert-body { font-size: 12px; color: var(--ink-700); line-height: 1.5; }
+  .alert-despacho { font-size: 11px; color: var(--ink-500); font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+  .alert-actions {
+    display: flex; gap: 8px; margin-top: 10px;
+  }
+  .alert-btn {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+  .alert-btn.primary { background: var(--petrol-700); color: #fff; }
+  .alert-btn.ghost { background: var(--ink-50); color: var(--ink-700); border: 1px solid var(--ink-200); }
+
+  /* Aduana seal mock */
+  .seal-mock {
+    background: linear-gradient(135deg, #FFFDF5, #F8F0D8);
+    border: 1.5px solid #D4BF85;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-top: 8px;
+    text-align: center;
+    color: #6B5010;
+    position: relative;
+  }
+  .seal-mock::before {
+    content: '';
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 32px; height: 32px;
+    border: 2px solid #C4A458;
+    border-radius: 50%;
+    opacity: 0.4;
+  }
+  .seal-org { font-size: 9px; letter-spacing: 2px; margin-bottom: 4px; font-weight: 600; }
+  .seal-title { font-size: 12px; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.5px; }
+  .seal-date { font-size: 10px; opacity: 0.7; }
+  .seal-doc { border-top: 1px dashed #C4A458; margin-top: 8px; padding-top: 6px; font-size: 10px; font-weight: 600; }
+
+  /* WhatsApp chat screenshot mock */
+  .wa-screenshot {
+    background: #ECE5DD;
+    border-radius: var(--radius-md);
+    padding: 10px 10px 6px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--ink-200);
+  }
+  .wa-screenshot::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100%;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h60v60H0z' fill='%23ECE5DD'/%3E%3Cpath d='M30 10c1 0 2 .5 2 1s-1 1-2 1-2-.5-2-1 1-1 2-1z' fill='%23d5cec5' opacity='.3'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .wa-ss-header {
+    background: #075E54;
+    margin: -10px -10px 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .wa-ss-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #128C7E;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .wa-ss-name { color: #fff; font-size: 13px; font-weight: 600; }
+  .wa-ss-status { color: rgba(255,255,255,0.65); font-size: 10px; }
+  .wa-msg {
+    max-width: 82%;
+    padding: 7px 10px 4px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 6px;
+    position: relative;
+    clear: both;
+    word-wrap: break-word;
+  }
+  .wa-msg-time {
+    font-size: 9.5px;
+    color: rgba(0,0,0,0.35);
+    float: right;
+    margin-left: 8px;
+    margin-top: 2px;
+    display: flex; align-items: center; gap: 2px;
+  }
+  .wa-msg.sent {
+    background: #DCF8C6;
+    color: #111;
+    float: right;
+    border-bottom-right-radius: 2px;
+  }
+  .wa-msg.sent .wa-msg-time { color: rgba(0,0,0,0.4); }
+  .wa-msg.received {
+    background: #fff;
+    color: #111;
+    float: left;
+    border-bottom-left-radius: 2px;
+  }
+  .wa-msg-sender {
+    font-size: 11px;
+    font-weight: 600;
+    color: #075E54;
+    margin-bottom: 2px;
+  }
+  .wa-msg-clear { clear: both; }
+  .wa-ss-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.04) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .wa-ss-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--ink-400); font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .wa-ss-label svg { width: 14px; height: 14px; }
+
+  /* Missing data warning */
+  .missing-warning {
+    background: var(--amber-50);
+    border: 1px solid var(--amber-300);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .missing-icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--amber-400);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .missing-text { font-size: 12px; color: var(--ink-700); line-height: 1.5; }
+  .missing-text strong { color: var(--ink-900); display: block; margin-bottom: 2px; font-weight: 700; }
+
+  /* Screen navigation tabs */
+  .nav-hint {
+    font-size: 11px;
+    color: var(--ink-400);
+    max-width: 160px;
+    line-height: 1.4;
+  }
+  .screen-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--ink-200);
+    color: var(--ink-700);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s;
+    letter-spacing: -0.1px;
+    text-align: left;
+    width: 100%;
+  }
+  .tab-btn:hover { border-color: var(--petrol-500); color: var(--petrol-700); }
+  .tab-btn.active { background: var(--petrol-700); color: #fff; border-color: var(--petrol-700); }
+
+  /* ====== DARK THEME ====== */
+  [data-theme="dark"] {
+    --petrol-900: #B8D4F0;
+    --petrol-800: #A0C4E8;
+    --petrol-700: #5A9BD4;
+    --petrol-600: #4A8BC4;
+    --petrol-500: #3A7DB8;
+    --petrol-400: #2A6DA8;
+    --petrol-100: #1A2E42;
+    --petrol-50:  #141F2C;
+    --amber-600: #F0A030;
+    --amber-500: #D4880E;
+    --amber-400: #F0A030;
+    --amber-300: #B8710F;
+    --amber-100: #2C2010;
+    --amber-50:  #1E1810;
+    --ink-900: #E8ECF2;
+    --ink-800: #D2DAE2;
+    --ink-700: #B4C0CC;
+    --ink-500: #7A8A9A;
+    --ink-400: #5A6A7A;
+    --ink-300: #3A4A5A;
+    --ink-200: #2A3644;
+    --ink-100: #1E2A36;
+    --ink-50:  #121A22;
+    --surface: #1A2230;
+    --green-600: #34C878;
+    --green-500: #2AAE68;
+    --green-100: #142820;
+    --green-50:  #101E18;
+    --red-600:   #F06060;
+    --red-500:   #E04848;
+    --red-100:   #2C1818;
+    --red-50:    #221414;
+    --purple-600: #A080E0;
+    --purple-500: #8A68D0;
+    --purple-100: #1E1830;
+    --purple-50:  #181422;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.15);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.25);
+    --shadow-phone: 0 20px 60px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+  }
+  [data-theme="dark"] body {
+    background: linear-gradient(160deg, #0C1218 0%, #101820 40%, #0E151E 100%);
+  }
+  [data-theme="dark"] .brand-name { color: var(--petrol-700); }
+  [data-theme="dark"] .brand-name::before {
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+  }
+  [data-theme="dark"] .brand-tag { color: var(--ink-500); }
+  [data-theme="dark"] .phone {
+    background: #0A0A0C;
+  }
+  [data-theme="dark"] .phone::before {
+    border-color: rgba(255,255,255,0.04);
+  }
+  [data-theme="dark"] .phone-screen {
+    background: var(--ink-50);
+  }
+  [data-theme="dark"] .dynamic-island {
+    background: #000;
+  }
+  [data-theme="dark"] .status-bar.light {
+    color: #E0E4E8;
+  }
+  [data-theme="dark"] .app-header {
+    background: #0C1620;
+  }
+  [data-theme="dark"] .app-header::after {
+    background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 100%);
+  }
+  [data-theme="dark"] .app-header-btn {
+    background: rgba(255,255,255,0.08);
+  }
+  [data-theme="dark"] .metric::before { opacity: 0.7; }
+  /* FAB and avatar need dark text on amber — ink-900 flips to light in dark mode */
+  [data-theme="dark"] .fab {
+    color: #0C1824;
+    box-shadow: 0 4px 20px rgba(212,136,14,0.25);
+  }
+  [data-theme="dark"] .bottom-nav {
+    background: #141C26;
+    border-top-color: var(--ink-200);
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+  }
+  [data-theme="dark"] .nav-badge {
+    border-color: #141C26;
+  }
+  [data-theme="dark"] .primary-btn {
+    background: linear-gradient(135deg, var(--petrol-700), var(--petrol-600));
+    color: #0C1824;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  /* Amber avatars/badges need dark text always */
+  [data-theme="dark"] .driver-avatar {
+    color: #E8ECF2;
+  }
+  /* Status pills — ensure text readable on dark tinted backgrounds */
+  [data-theme="dark"] .status-pill {
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  /* Info chips in timeline */
+  [data-theme="dark"] .info-chip.warn { border-color: #3A2E10; }
+  [data-theme="dark"] .info-chip.danger { border-color: #3A1818; }
+  [data-theme="dark"] .info-chip.success { border-color: #1A3020; }
+  /* Section title line more visible */
+  [data-theme="dark"] .section-title::after {
+    background: var(--ink-200);
+  }
+  /* Progress bar track */
+  [data-theme="dark"] .progress-track {
+    background: var(--ink-200);
+  }
+  /* Progress labels */
+  [data-theme="dark"] .progress-labels {
+    color: var(--ink-500);
+  }
+  [data-theme="dark"] .progress-labels span[style*="font-weight: 700"] {
+    color: var(--purple-600);
+  }
+  /* Doc thumbs stay light — they represent real document thumbnails */
+  /* Export button keep dark text on amber */
+  [data-theme="dark"] .export-btn {
+    color: #0C1824;
+  }
+  /* Alert action buttons */
+  [data-theme="dark"] .alert-btn.primary {
+    background: var(--petrol-700);
+    color: #0C1824;
+  }
+  /* Detail status bar */
+  [data-theme="dark"] .detail-status-bar {
+    border-color: var(--ink-200);
+  }
+  /* Chip filters */
+  [data-theme="dark"] .chip {
+    background: var(--surface);
+    border-color: var(--ink-200);
+    color: var(--ink-700);
+  }
+  [data-theme="dark"] .chip.active {
+    background: var(--petrol-700);
+    color: #fff;
+    border-color: var(--petrol-700);
+  }
+  /* Search bar */
+  [data-theme="dark"] .search-bar {
+    border-color: var(--ink-200);
+    background: var(--surface);
+  }
+  [data-theme="dark"] .search-bar input { color: var(--ink-900); }
+  /* Despacho card border on alert */
+  [data-theme="dark"] .despacho-card {
+    border-color: var(--ink-200);
+  }
+  /* Secondary button */
+  [data-theme="dark"] .secondary-btn {
+    color: var(--ink-500);
+  }
+  /* Profile menu items separator */
+  [data-theme="dark"] [style*="border-bottom: 1px solid var(--ink-100)"] {
+    border-color: var(--ink-200) !important;
+  }
+  /* WhatsApp connected green indicator */
+  [data-theme="dark"] .app-header-sub {
+    color: rgba(255,255,255,0.6);
+  }
+  /* Transcript border more visible */
+  [data-theme="dark"] .transcript {
+    border-left-color: var(--ink-300);
+    color: var(--ink-500);
+  }
+  /* WA screenshot stays light always — it's a real screenshot */
+  /* Balanza, seal, container stay light always — they represent real photos/documents */
+  /* Dark voice note */
+  [data-theme="dark"] .voice-note {
+    background: linear-gradient(135deg, #162018, #142018);
+  }
+  /* Dark extraction */
+  [data-theme="dark"] .extraction-box {
+    background: var(--surface);
+    border-color: var(--ink-200);
+  }
+  [data-theme="dark"] .field-check {
+    background: var(--green-100);
+    color: var(--green-600);
+  }
+  /* Dark missing warning */
+  [data-theme="dark"] .missing-warning {
+    background: var(--amber-50);
+    border-color: #4A3A10;
+  }
+  [data-theme="dark"] .missing-icon {
+    background: var(--amber-500);
+  }
+  /* Dark export banner */
+  [data-theme="dark"] .export-banner {
+    background: linear-gradient(135deg, var(--amber-50), #221A0C);
+    border-color: #4A3A10;
+  }
+  /* Dark alert cards */
+  [data-theme="dark"] .alert-card-full { border-color: var(--ink-200); }
+  [data-theme="dark"] .alert-btn.ghost {
+    background: var(--ink-100);
+    border-color: var(--ink-200);
+    color: var(--ink-700);
+  }
+  /* Dark tab buttons (outside phone) */
+  [data-theme="dark"] .tab-btn {
+    background: #1A2230;
+    border-color: #2A3644;
+    color: #8A9AAB;
+  }
+  [data-theme="dark"] .tab-btn:hover {
+    border-color: var(--petrol-700);
+    color: var(--petrol-700);
+  }
+  [data-theme="dark"] .tab-btn.active {
+    background: var(--petrol-700);
+    color: #fff;
+    border-color: var(--petrol-700);
+  }
+  [data-theme="dark"] .nav-hint { color: #5A6A7A; }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink-200);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-700);
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--petrol-500); }
+  .theme-toggle-track {
+    width: 40px; height: 22px;
+    border-radius: 11px;
+    background: var(--ink-200);
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .theme-toggle-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 2px; left: 2px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .theme-toggle-thumb svg { width: 11px; height: 11px; }
+  [data-theme="dark"] .theme-toggle {
+    background: #1A2230;
+    border-color: #2A3644;
+    color: #8A9AAB;
+  }
+  [data-theme="dark"] .theme-toggle-track {
+    background: var(--petrol-700);
+  }
+  [data-theme="dark"] .theme-toggle-thumb {
+    transform: translateX(18px);
+    background: #1A2230;
+  }
+
+  /* ====== VIEW TOGGLE ====== */
+  .view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 16px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink-200);
+  }
+  .view-toggle-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ink-500);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .view-toggle-btn svg { width: 14px; height: 14px; }
+  .view-toggle-btn.active {
+    background: var(--petrol-700);
+    color: #fff;
+  }
+  [data-theme="dark"] .view-toggle {
+    background: #1A2230;
+    border-color: #2A3644;
+  }
+  [data-theme="dark"] .view-toggle-btn { color: #5A6A7A; }
+  [data-theme="dark"] .view-toggle-btn.active {
+    background: var(--petrol-700);
+    color: #fff;
+  }
+
+  /* ====== DESKTOP LAYOUT ====== */
+  .desktop-wrapper {
+    display: none;
+    width: 1200px;
+    max-width: 96vw;
+    height: 780px;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--ink-100);
+  }
+  .desktop-wrapper.active { display: flex; }
+  .phone-wrapper { display: block; }
+  .phone-wrapper.hidden { display: none; }
+
+  /* Desktop sidebar */
+  .dk-sidebar {
+    width: 280px;
+    background: var(--petrol-900);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  [data-theme="dark"] .dk-sidebar { background: #0C1620; }
+  .dk-sidebar-header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .dk-sidebar-logo {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #0C1824;
+  }
+  .dk-sidebar-brand { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .dk-sidebar-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+
+  .dk-nav {
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dk-nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    position: relative;
+  }
+  .dk-nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+  .dk-nav-item.active { background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; }
+  .dk-nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .dk-nav-badge {
+    position: absolute; right: 12px;
+    width: 18px; height: 18px;
+    background: var(--red-500);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dk-sidebar-user {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .dk-sidebar-avatar {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    color: #0C1824;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .dk-sidebar-username { font-size: 13px; font-weight: 600; }
+  .dk-sidebar-role { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  /* Desktop main */
+  .dk-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--ink-50);
+  }
+  .dk-topbar {
+    height: 60px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink-100);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .dk-topbar-title { font-size: 17px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.2px; }
+  .dk-topbar-sub { font-size: 12px; color: var(--ink-500); margin-top: 1px; }
+  .dk-topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .dk-topbar-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--ink-200);
+    background: var(--surface);
+    color: var(--ink-700);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .dk-topbar-btn:hover { border-color: var(--petrol-500); color: var(--petrol-700); }
+  .dk-topbar-btn.primary {
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    color: #0C1824;
+    border: none;
+    box-shadow: 0 2px 8px rgba(212,136,14,0.25);
+  }
+  .dk-topbar-btn svg { width: 16px; height: 16px; }
+  [data-theme="dark"] .dk-topbar { background: var(--surface); border-bottom-color: var(--ink-200); }
+  [data-theme="dark"] .dk-topbar-btn { background: var(--surface); border-color: var(--ink-200); color: var(--ink-700); }
+  [data-theme="dark"] .dk-topbar-btn.primary { background: linear-gradient(135deg, var(--amber-400), var(--amber-500)); color: #0C1824; border: none; }
+
+  .dk-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+  .dk-panel {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+  }
+  .dk-panel.dk-active {
+    display: flex;
+  }
+
+  /* Desktop left panel (list) */
+  .dk-list-panel {
+    width: 380px;
+    border-right: 1px solid var(--ink-100);
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--ink-50);
+    flex-shrink: 0;
+  }
+  .dk-list-panel::-webkit-scrollbar { width: 0; }
+  [data-theme="dark"] .dk-list-panel { border-right-color: var(--ink-200); }
+
+  /* Desktop right panel (detail) */
+  .dk-detail-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    background: var(--surface);
+  }
+  .dk-detail-panel::-webkit-scrollbar { width: 0; }
+  .dk-detail-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink-100);
+  }
+  .dk-detail-title { font-size: 20px; font-weight: 800; color: var(--ink-900); letter-spacing: -0.3px; }
+  .dk-detail-sub { font-size: 13px; color: var(--ink-500); margin-top: 2px; }
+  [data-theme="dark"] .dk-detail-header { border-bottom-color: var(--ink-200); }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: #000; }
+    .brand-header, .side-controls, .desktop-wrapper, .desktop-controls { display: none !important; }
+    .mobile-layout { gap: 0; }
+    .phone { width: 100vw; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; }
+    .phone::before { display: none; }
+    .phone-screen { border-radius: 0; }
+    .screen { border-radius: 0; }
+    .dynamic-island { top: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+  <div class="brand-name">DespachIA</div>
+  <div class="brand-tag">Prototipo interactivo · Equipo Tokenizers · CochaTech 2026</div>
+</div>
+
+<div class="mobile-layout" id="mobile-layout">
+<div class="phone-wrapper" id="phone-wrapper">
+<div class="phone">
+  <div class="dynamic-island"></div>
+  <div class="phone-screen">
+
+    <!-- ========== PANTALLA 1: DASHBOARD ========== -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="status-bar light">
+        <span>9:47</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px;">
+        <div>
+          <div class="app-header-title">Hola, Adrian</div>
+          <div class="app-header-sub">Lunes 17 de abril · 6 despachos activos</div>
+        </div>
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--amber-400), var(--amber-500)); color: #0C1824; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">AP</div>
+      </div>
+
+      <div class="app-content">
+        <div class="metric-row">
+          <div class="metric">
+            <div class="metric-value">6</div>
+            <div class="metric-label">Activos</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" style="color: var(--red-500);">2</div>
+            <div class="metric-label">Alertas</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">47</div>
+            <div class="metric-label">Mes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">12</div>
+            <div class="metric-label">Choferes</div>
+          </div>
+        </div>
+
+        <div class="section-title">Requiere atención</div>
+
+        <div class="despacho-card alert-card" onclick="showScreen('detalle')">
+          <div class="despacho-route">
+            <span>Oruro</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Iquique</span>
+          </div>
+          <div class="despacho-meta">24 t · Cobre · Contenedor MSC</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar">JM</div>
+              Juan Mendoza · 2426 YDG
+            </div>
+            <span class="status-pill status-demora"><span class="status-dot"></span>Con demora</span>
+          </div>
+        </div>
+
+        <div class="despacho-card alert-card" onclick="showScreen('detalle')">
+          <div class="despacho-route">
+            <span>La Paz</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Arica</span>
+          </div>
+          <div class="despacho-meta">18 t · Electrónicos · 2 bultos</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--amber-50); color: var(--amber-600);">CQ</div>
+              Carlos Quispe · 3891 BFG
+            </div>
+            <span class="status-pill status-ruta"><span class="status-dot"></span>Sin señal 4h</span>
+          </div>
+        </div>
+
+        <div class="section-title">En ruta</div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Santa Cruz</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Cochabamba</span>
+          </div>
+          <div class="despacho-meta">22 t · Soya</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--green-50); color: var(--green-600);">MC</div>
+              Mario Condori · 4471 JKL
+            </div>
+            <span class="status-pill status-ruta"><span class="status-dot"></span>En ruta</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Desaguadero</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>El Alto</span>
+          </div>
+          <div class="despacho-meta">28 t · Carga general</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--purple-50); color: var(--purple-600);">PV</div>
+              Pedro Vargas · 5623 MNP
+            </div>
+            <span class="status-pill status-frontera"><span class="status-dot"></span>En frontera</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Oruro</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Potosí</span>
+          </div>
+          <div class="despacho-meta">15 t · Cemento</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar">LR</div>
+              Luis Rojas · 6782 QRS
+            </div>
+            <span class="status-pill status-cargando"><span class="status-dot"></span>Cargando</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Cochabamba</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Santa Cruz</span>
+          </div>
+          <div class="despacho-meta">20 t · Chatarra</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--green-50); color: var(--green-600);">FM</div>
+              Felix Mamani · 7845 TUV
+            </div>
+            <span class="status-pill status-entregado"><span class="status-dot"></span>Entregado</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="fab" onclick="showScreen('crear')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="showScreen('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          Inicio
+        </button>
+        <button class="nav-item" onclick="showScreen('busqueda')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Buscar
+        </button>
+        <button class="nav-item" onclick="showScreen('alertas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="nav-badge">3</span>
+          Alertas
+        </button>
+        <button class="nav-item" onclick="showScreen('perfil')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>
+          Perfil
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== PANTALLA 2: CREAR DESPACHO ========== -->
+    <div class="screen" id="screen-crear">
+      <div class="status-bar light">
+        <span>9:48</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px;">
+        <button class="app-header-btn" onclick="showScreen('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="text-align: center;">
+          <div class="app-header-title">Nuevo despacho</div>
+          <div class="app-header-sub">Manda una captura de WhatsApp</div>
+        </div>
+        <div style="width: 38px;"></div>
+      </div>
+
+      <div class="app-content">
+        <div style="text-align: center; padding: 4px 0 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #25D366, #128C7E); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="white" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--ink-900); margin-bottom: 3px;">Manda una captura del chat</div>
+          <div style="font-size: 12px; color: var(--ink-500); line-height: 1.4;">La IA lee la conversacion y extrae<br>todos los datos del despacho</div>
+        </div>
+
+        <!-- WhatsApp screenshot mockup -->
+        <div class="wa-ss-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Captura enviada
+        </div>
+        <div class="wa-screenshot">
+          <div class="wa-ss-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <div class="wa-ss-avatar">JM</div>
+            <div>
+              <div class="wa-ss-name">Juan Mendoza</div>
+              <div class="wa-ss-status">en línea</div>
+            </div>
+          </div>
+
+          <!-- Adrian's message -->
+          <div class="wa-msg sent">
+            Juan, confirmado lo de mañana. 24 toneladas de cobre hasta Iquique, cargamos 7am. ¿Cuál es tu placa?
+            <div class="wa-msg-time">20:14 &#10003;&#10003;</div>
+          </div>
+          <div class="wa-msg-clear"></div>
+
+          <!-- Juan's reply -->
+          <div class="wa-msg received">
+            <div class="wa-msg-sender">Juan Mendoza</div>
+            Esta bien, 7 en punto estare ahi. Placa 2426-YDG
+            <div class="wa-msg-time">20:16</div>
+          </div>
+          <div class="wa-msg-clear"></div>
+
+          <!-- Adrian's confirmation -->
+          <div class="wa-msg sent">
+            Dale, cualquier cosa me avisas
+            <div class="wa-msg-time">20:17 &#10003;&#10003;</div>
+          </div>
+          <div class="wa-msg-clear"></div>
+
+          <div class="wa-ss-overlay"></div>
+        </div>
+
+        <div class="extraction-box">
+          <div class="extraction-title">
+            <span class="extraction-dot"></span>
+            IA procesando captura
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Origen</span>
+            <span class="field-value">
+              Oruro
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Destino</span>
+            <span class="field-value">
+              Iquique, Chile
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Transportista</span>
+            <span class="field-value">
+              Juan Mendoza
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Placa</span>
+            <span class="field-value">
+              2426-YDG
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Carga</span>
+            <span class="field-value">
+              24 t · Cobre
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+          <div class="extracted-field">
+            <span class="field-label">Inicio</span>
+            <span class="field-value">
+              Mañana, 07:00
+              <span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="missing-warning">
+          <div class="missing-icon">!</div>
+          <div class="missing-text">
+            <strong>Falta un dato</strong>
+            No se detectó el número de teléfono de Juan. ¿Agregar desde contactos?
+          </div>
+        </div>
+
+        <button class="primary-btn" onclick="showScreen('detalle')">Confirmar y crear despacho</button>
+        <button class="secondary-btn" onclick="showScreen('dashboard')">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- ========== PANTALLA 3: DETALLE DESPACHO ========== -->
+    <div class="screen" id="screen-detalle">
+      <div class="status-bar light">
+        <span>21:23</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px;">
+        <button class="app-header-btn" onclick="showScreen('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="text-align: center;">
+          <div class="app-header-title">Oruro → Iquique</div>
+          <div class="app-header-sub">Juan Mendoza · 24 t Cobre</div>
+        </div>
+        <button class="app-header-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+
+      <div class="app-content">
+        <!-- Status + progress -->
+        <div class="detail-status-bar">
+          <div class="detail-status-top">
+            <div>
+              <div class="detail-status-label">Estado actual</div>
+              <div class="detail-status-text">Cruzando frontera</div>
+            </div>
+            <span class="status-pill status-frontera"><span class="status-dot"></span>Pisiga</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 75%;"></div>
+          </div>
+          <div class="progress-labels">
+            <span>Carga</span>
+            <span>Pesaje</span>
+            <span>Ruta</span>
+            <span style="font-weight: 700; color: var(--purple-600);">Frontera</span>
+            <span>Entrega</span>
+          </div>
+        </div>
+
+        <div class="section-title">Timeline del despacho</div>
+
+        <div class="timeline">
+          <!-- Event 1: Carga -->
+          <div class="timeline-item done">
+            <div class="timeline-time">07:00 · Hoy</div>
+            <div class="timeline-tag tag-origen">Salida de origen</div>
+            <div class="timeline-content">
+              Foto del contenedor siendo cargado
+              <div class="container-mock">
+                <div class="container-body">
+                  <div class="container-text">MSC 2426 YDG</div>
+                  <div class="container-doors"></div>
+                </div>
+                <div class="container-workers">
+                  <div class="worker"></div>
+                  <div class="worker"></div>
+                </div>
+              </div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Clasificado: foto de carga
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 2: Coordinacion -->
+          <div class="timeline-item done">
+            <div class="timeline-time">13:30</div>
+            <div class="timeline-tag tag-coord">Actualización</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Nota de voz de Juan</div>
+              <div class="voice-note">
+                <div class="voice-play">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div class="voice-bars">
+                  <span style="height:4px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:10px"></span><span style="height:16px"></span><span style="height:8px"></span><span style="height:14px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:4px"></span><span style="height:8px"></span><span style="height:6px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:2px"></span>
+                </div>
+                <span class="voice-duration">0:08</span>
+              </div>
+              <div class="transcript">"Ya estoy saliendo de la balanza, te mando foto del peso"</div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Transcrito · Intención: actualización
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 3: Pesaje -->
+          <div class="timeline-item done">
+            <div class="timeline-time">13:40</div>
+            <div class="timeline-tag tag-pesaje">Documento de pesaje</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Ticket de balanza</div>
+              <div class="balanza-mock">
+                <h4>BALANZA PACENCIO</h4>
+                <div class="row"><span>Cliente:</span><strong>ADRIAN P.</strong></div>
+                <div class="row"><span>Producto:</span><strong>COBRE</strong></div>
+                <div class="row"><span>Procedencia:</span><strong>ORURO</strong></div>
+                <div class="row"><span>Destino:</span><strong>IQUIQUE</strong></div>
+                <div class="row"><span>Conductor:</span><strong>JUAN MENDOZA</strong></div>
+                <div class="row"><span>Placa:</span><strong>2426 YDG</strong></div>
+                <div class="balanza-peso">
+                  <div class="row"><span>PESO NETO:</span><strong>24.200 kg</strong></div>
+                </div>
+              </div>
+              <div class="info-chip warn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Peso extraído: 24.200 kg · 200 kg sobre lo declarado
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 4: Demora -->
+          <div class="timeline-item current">
+            <div class="timeline-time">16:00</div>
+            <div class="timeline-tag tag-demora">Reporte de demora</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Nota de voz de Juan</div>
+              <div class="voice-note">
+                <div class="voice-play">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div class="voice-bars">
+                  <span style="height:6px"></span><span style="height:10px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:16px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:14px"></span><span style="height:10px"></span><span style="height:16px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:4px"></span><span style="height:8px"></span><span style="height:6px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:2px"></span>
+                </div>
+                <span class="voice-duration">0:12</span>
+              </div>
+              <div class="transcript">"Hay fila en Pisiga, voy a tardar unas tres horas más"</div>
+              <div class="info-chip danger">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/></svg>
+                Demora detectada · ETA ajustada +3h
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 5: Frontera -->
+          <div class="timeline-item done">
+            <div class="timeline-time">21:00</div>
+            <div class="timeline-tag tag-frontera">Documento de frontera</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Sello de salida · Aduana boliviana</div>
+              <div class="seal-mock">
+                <div class="seal-org">ADUANA NACIONAL DE BOLIVIA</div>
+                <div class="seal-title">PISIGA · SALIDA</div>
+                <div class="seal-date">17/04/2026 · 21:04</div>
+                <div class="seal-doc">DOC: 8545263</div>
+              </div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Clasificado: sello aduanero
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PANTALLA 4: BUSQUEDA / AUDITORIA ========== -->
+    <div class="screen" id="screen-busqueda">
+      <div class="status-bar light">
+        <span>15:12</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px;">
+        <button class="app-header-btn" onclick="showScreen('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="text-align: center;">
+          <div class="app-header-title">Buscar</div>
+          <div class="app-header-sub">Todos los documentos organizados</div>
+        </div>
+        <div style="width: 38px;"></div>
+      </div>
+
+      <div class="app-content">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" value="cobre 2026" placeholder="Buscar por tipo, fecha, transportista...">
+        </div>
+
+        <div class="filter-chips">
+          <button class="chip active">Pesajes</button>
+          <button class="chip">Frontera</button>
+          <button class="chip">Demoras</button>
+          <button class="chip">Entregas</button>
+          <button class="chip">Daños</button>
+        </div>
+
+        <div class="export-banner">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--amber-600)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+          <div class="export-text">
+            <strong>32 documentos encontrados</strong>
+            Pesajes de cobre · 2026
+          </div>
+          <button class="export-btn">Exportar</button>
+        </div>
+
+        <div class="doc-result" onclick="showScreen('detalle')">
+          <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+            <div style="text-align: center;">
+              <div style="font-weight: 700; font-size: 6px;">BALANZA</div>
+              <div>COBRE</div>
+              <div style="font-weight: 700;">24t</div>
+            </div>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">Pesaje · Despacho #142</div>
+            <div class="doc-meta">Oruro → Iquique · 24.200 kg · Juan Mendoza<br>17 abril 2026</div>
+            <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+          </div>
+        </div>
+
+        <div class="doc-result">
+          <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+            <div style="text-align: center;">
+              <div style="font-weight: 700; font-size: 6px;">BALANZA</div>
+              <div>COBRE</div>
+              <div style="font-weight: 700;">22t</div>
+            </div>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">Pesaje · Despacho #138</div>
+            <div class="doc-meta">Oruro → Arica · 22.400 kg · Carlos Quispe<br>03 abril 2026</div>
+            <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+          </div>
+        </div>
+
+        <div class="doc-result">
+          <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+            <div style="text-align: center;">
+              <div style="font-weight: 700; font-size: 6px;">BALANZA</div>
+              <div>COBRE</div>
+              <div style="font-weight: 700;">26t</div>
+            </div>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">Pesaje · Despacho #131</div>
+            <div class="doc-meta">Oruro → Iquique · 25.800 kg · Mario Condori<br>22 marzo 2026</div>
+            <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+          </div>
+        </div>
+
+        <div class="doc-result">
+          <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+            <div style="text-align: center;">
+              <div style="font-weight: 700; font-size: 6px;">BALANZA</div>
+              <div>COBRE</div>
+              <div style="font-weight: 700;">23t</div>
+            </div>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">Pesaje · Despacho #128</div>
+            <div class="doc-meta">Oruro → Iquique · 23.100 kg · Juan Mendoza<br>15 marzo 2026</div>
+            <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+          </div>
+        </div>
+
+        <div class="doc-result">
+          <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+            <div style="text-align: center;">
+              <div style="font-weight: 700; font-size: 6px;">BALANZA</div>
+              <div>COBRE</div>
+              <div style="font-weight: 700;">24t</div>
+            </div>
+          </div>
+          <div class="doc-info">
+            <div class="doc-title">Pesaje · Despacho #124</div>
+            <div class="doc-meta">Oruro → Arica · 24.500 kg · Pedro Vargas<br>08 marzo 2026</div>
+            <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; padding: 14px; font-size: 12px; color: var(--ink-400); font-weight: 500;">
+          27 resultados más · <span style="color: var(--petrol-600); cursor: pointer;">cargar todo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PANTALLA 5: ALERTAS ========== -->
+    <div class="screen" id="screen-alertas">
+      <div class="status-bar light">
+        <span>21:45</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px;">
+        <button class="app-header-btn" onclick="showScreen('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="text-align: center;">
+          <div class="app-header-title">Alertas</div>
+          <div class="app-header-sub">3 pendientes hoy</div>
+        </div>
+        <div style="width: 38px;"></div>
+      </div>
+
+      <div class="app-content">
+        <div class="section-title">Hoy</div>
+
+        <div class="alert-card-full" onclick="showScreen('detalle')">
+          <div class="alert-header">
+            <div class="alert-icon red">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">Demora reportada en Pisiga</div>
+              <div class="alert-time">Hace 5 horas · 16:00</div>
+            </div>
+          </div>
+          <div class="alert-body">
+            Juan Mendoza reportó fila en el paso fronterizo de Pisiga. Tiempo estimado de demora: 3 horas. El estado del despacho fue actualizado automáticamente.
+          </div>
+          <div class="alert-despacho">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            Despacho #142 · Oruro → Iquique
+          </div>
+          <div class="alert-actions">
+            <button class="alert-btn primary" onclick="event.stopPropagation(); showScreen('detalle')">Ver despacho</button>
+            <button class="alert-btn ghost">Marcar leída</button>
+          </div>
+        </div>
+
+        <div class="alert-card-full warn">
+          <div class="alert-header">
+            <div class="alert-icon amber">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">Sin actualización hace 4 horas</div>
+              <div class="alert-time">Última señal: 12:30</div>
+            </div>
+          </div>
+          <div class="alert-body">
+            Carlos Quispe no ha enviado mensajes ni ubicación en 4 horas. Su último mensaje fue a las 12:30 desde La Paz. Puede estar en descanso.
+          </div>
+          <div class="alert-despacho">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            Despacho #140 · La Paz → Arica
+          </div>
+          <div class="alert-actions">
+            <button class="alert-btn primary">Contactar chofer</button>
+            <button class="alert-btn ghost">Esperar</button>
+          </div>
+        </div>
+
+        <div class="alert-card-full info">
+          <div class="alert-header">
+            <div class="alert-icon blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">Entrega confirmada</div>
+              <div class="alert-time">Hace 1 hora · 20:45</div>
+            </div>
+          </div>
+          <div class="alert-body">
+            Félix Mamani confirmó la entrega de 20 t de chatarra en Santa Cruz. Foto de descarga y firma del receptor fueron clasificadas automáticamente.
+          </div>
+          <div class="alert-despacho">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            Despacho #139 · Cochabamba → Santa Cruz
+          </div>
+          <div class="alert-actions">
+            <button class="alert-btn primary">Ver evidencia</button>
+          </div>
+        </div>
+
+        <div class="section-title">Ayer</div>
+
+        <div class="alert-card-full info" style="opacity: 0.65;">
+          <div class="alert-header">
+            <div class="alert-icon blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">Peso no coincide con declarado</div>
+              <div class="alert-time">Ayer · 14:20</div>
+            </div>
+          </div>
+          <div class="alert-body">
+            Despacho #137: peso detectado en foto de balanza (22.800 kg) difiere del declarado (24.000 kg). Diferencia: -1.200 kg.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PANTALLA 6: PERFIL / CONFIGURACION ========== -->
+    <div class="screen" id="screen-perfil">
+      <div class="status-bar light">
+        <span>9:47</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2v2H1zM5 9h2v5H5zM9 6h2v8H9zM13 3h2v11h-2z"/></svg>
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.7 1 2 3.7 2 7s2.3 5.2 4.3 7.4c.4.5.8.9 1.1 1.2.1.1.2.2.3.3.1.1.2.2.3.3.3-.3.7-.7 1.1-1.2C11.1 12.9 14 10.3 14 7c0-3.3-2.7-6-6-6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1"/><rect x="20" y="10" width="2" height="4" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="app-header" style="padding-top: 10px; padding-bottom: 28px;">
+        <button class="app-header-btn" onclick="showScreen('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="text-align: center;">
+          <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, var(--amber-400), var(--amber-500)); color: #0C1824; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; margin: 0 auto 8px; box-shadow: 0 4px 12px rgba(212,136,14,0.3);">AP</div>
+          <div class="app-header-title">Adrian Pinto</div>
+          <div class="app-header-sub">Centro de acopio · Oruro</div>
+        </div>
+        <div style="width: 38px;"></div>
+      </div>
+
+      <div class="app-content">
+        <!-- Stats summary -->
+        <div style="background: var(--surface); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-xs); border: 1px solid var(--ink-100);">
+          <div style="font-size: 11px; font-weight: 700; color: var(--ink-400); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">Resumen abril 2026</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; text-align: center;">
+            <div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--petrol-900);">47</div>
+              <div style="font-size: 10px; color: var(--ink-500); font-weight: 500;">Despachos</div>
+            </div>
+            <div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--green-600);">43</div>
+              <div style="font-size: 10px; color: var(--ink-500); font-weight: 500;">Entregados</div>
+            </div>
+            <div>
+              <div style="font-size: 24px; font-weight: 800; color: var(--amber-600);">1.128t</div>
+              <div style="font-size: 10px; color: var(--ink-500); font-weight: 500;">Carga total</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WhatsApp connection -->
+        <div style="background: var(--surface); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow-xs); border: 1px solid var(--ink-100); display: flex; align-items: center; gap: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: #25D366; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--ink-900);">WhatsApp conectado</div>
+            <div style="font-size: 11px; color: var(--green-600); font-weight: 600; display: flex; align-items: center; gap: 4px;">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--green-500);"></span>
+              Activo · +591 712 34 567
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <!-- Menu items -->
+        <div style="background: var(--surface); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-xs); border: 1px solid var(--ink-100); margin-bottom: 10px;">
+          <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink-100); cursor: pointer;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--petrol-50); color: var(--petrol-600); display: flex; align-items: center; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: var(--ink-900);">Mis transportistas</div>
+              <div style="font-size: 11px; color: var(--ink-500);">12 registrados</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+
+          <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink-100); cursor: pointer;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--amber-50); color: var(--amber-600); display: flex; align-items: center; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: var(--ink-900);">Historial de despachos</div>
+              <div style="font-size: 11px; color: var(--ink-500);">247 completados</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+
+          <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--green-50); color: var(--green-600); display: flex; align-items: center; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: var(--ink-900);">Reportes y exportación</div>
+              <div style="font-size: 11px; color: var(--ink-500);">Generar PDF, Excel</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div style="background: var(--surface); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-xs); border: 1px solid var(--ink-100);">
+          <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink-100); cursor: pointer;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--ink-50); color: var(--ink-500); display: flex; align-items: center; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: var(--ink-900);">Configuración</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+
+          <div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--ink-50); color: var(--ink-500); display: flex; align-items: center; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: var(--ink-900);">Ayuda y soporte</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-300)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div style="text-align: center; padding: 20px 0 10px;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-300); letter-spacing: 1.5px; text-transform: uppercase;">DespachIA</div>
+          <div style="font-size: 10px; color: var(--ink-300); margin-top: 2px;">v1.0 · Equipo Tokenizers</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div><!-- /phone-wrapper -->
+
+<div class="side-controls" id="side-controls">
+  <div class="screen-tabs" id="screen-tabs-side">
+    <button class="tab-btn active" data-tab="dashboard" onclick="showScreen('dashboard')">Dashboard</button>
+    <button class="tab-btn" data-tab="crear" onclick="showScreen('crear')">Crear despacho</button>
+    <button class="tab-btn" data-tab="detalle" onclick="showScreen('detalle')">Detalle</button>
+    <button class="tab-btn" data-tab="busqueda" onclick="showScreen('busqueda')">Búsqueda</button>
+    <button class="tab-btn" data-tab="alertas" onclick="showScreen('alertas')">Alertas</button>
+    <button class="tab-btn" data-tab="perfil" onclick="showScreen('perfil')">Perfil</button>
+  </div>
+
+  <div class="view-toggle" id="view-toggle-mobile">
+    <button class="view-toggle-btn active" id="btn-mobile" onclick="toggleView('mobile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      Móvil
+    </button>
+    <button class="view-toggle-btn" id="btn-desktop" onclick="toggleView('desktop')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Escritorio
+    </button>
+  </div>
+
+  <button class="theme-toggle" id="theme-toggle-mobile" onclick="toggleTheme()">
+    <div class="theme-toggle-track">
+      <div class="theme-toggle-thumb">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="#F0A030" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="#5A9BD4" stroke-width="2.5" stroke-linecap="round" style="display:none;"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </div>
+    </div>
+    <span class="theme-label">Modo oscuro</span>
+  </button>
+
+  <div class="nav-hint">Prototipo interactivo · Equipo Tokenizers</div>
+</div>
+</div><!-- /mobile-layout -->
+
+<!-- ========== DESKTOP VERSION ========== -->
+<div class="desktop-wrapper" id="desktop-wrapper">
+  <!-- Sidebar -->
+  <div class="dk-sidebar">
+    <div class="dk-sidebar-header">
+      <div class="dk-sidebar-logo">D</div>
+      <div>
+        <div class="dk-sidebar-brand">DespachIA</div>
+        <div class="dk-sidebar-sub">Centro de acopio · Oruro</div>
+      </div>
+    </div>
+    <div class="dk-nav">
+      <button class="dk-nav-item active" onclick="showDkPanel('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        Dashboard
+      </button>
+      <button class="dk-nav-item" onclick="showDkPanel('busqueda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Buscar
+      </button>
+      <button class="dk-nav-item" onclick="showDkPanel('alertas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Alertas
+        <span class="dk-nav-badge">3</span>
+      </button>
+      <button class="dk-nav-item" onclick="showDkPanel('transportistas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Transportistas
+      </button>
+      <button class="dk-nav-item" onclick="showDkPanel('reportes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        Reportes
+      </button>
+    </div>
+    <div class="dk-sidebar-user">
+      <div class="dk-sidebar-avatar">AP</div>
+      <div>
+        <div class="dk-sidebar-username">Adrian Pinto</div>
+        <div class="dk-sidebar-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="dk-main">
+    <div class="dk-topbar">
+      <div>
+        <div class="dk-topbar-title" id="dk-topbar-title">Dashboard</div>
+        <div class="dk-topbar-sub" id="dk-topbar-sub">Lunes 17 de abril · 6 despachos activos</div>
+      </div>
+      <div class="dk-topbar-actions">
+        <button class="dk-topbar-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Exportar
+        </button>
+        <button class="dk-topbar-btn primary" onclick="showDkPanel('crear')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo despacho
+        </button>
+      </div>
+    </div>
+
+    <div class="dk-body">
+      <!-- ====== PANEL: DASHBOARD ====== -->
+      <div class="dk-panel dk-active" id="dk-panel-dashboard">
+      <!-- Left: despacho list -->
+      <div class="dk-list-panel">
+        <div class="metric-row" style="margin-bottom: 20px;">
+          <div class="metric">
+            <div class="metric-value">6</div>
+            <div class="metric-label">Activos</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" style="color: var(--red-500);">2</div>
+            <div class="metric-label">Alertas</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">47</div>
+            <div class="metric-label">Mes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">12</div>
+            <div class="metric-label">Choferes</div>
+          </div>
+        </div>
+
+        <div class="section-title">Requiere atención</div>
+
+        <div class="despacho-card alert-card" style="border-color: var(--petrol-500); border-width: 1.5px;" id="dk-card-142">
+          <div class="despacho-route">
+            <span>Oruro</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Iquique</span>
+          </div>
+          <div class="despacho-meta">24 t · Cobre · Contenedor MSC</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar">JM</div>
+              Juan Mendoza · 2426-YDG
+            </div>
+            <span class="status-pill status-demora"><span class="status-dot"></span>Con demora</span>
+          </div>
+        </div>
+
+        <div class="despacho-card alert-card">
+          <div class="despacho-route">
+            <span>La Paz</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Arica</span>
+          </div>
+          <div class="despacho-meta">18 t · Electrónicos · 2 bultos</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--amber-50); color: var(--amber-600);">CQ</div>
+              Carlos Quispe · 3891 BFG
+            </div>
+            <span class="status-pill status-ruta"><span class="status-dot"></span>Sin señal 4h</span>
+          </div>
+        </div>
+
+        <div class="section-title">En ruta</div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Santa Cruz</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Cochabamba</span>
+          </div>
+          <div class="despacho-meta">22 t · Soya</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--green-50); color: var(--green-600);">MC</div>
+              Mario Condori · 4471 JKL
+            </div>
+            <span class="status-pill status-ruta"><span class="status-dot"></span>En ruta</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Desaguadero</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>El Alto</span>
+          </div>
+          <div class="despacho-meta">28 t · Carga general</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--purple-50); color: var(--purple-600);">PV</div>
+              Pedro Vargas · 5623 MNP
+            </div>
+            <span class="status-pill status-frontera"><span class="status-dot"></span>En frontera</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Oruro</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Potosí</span>
+          </div>
+          <div class="despacho-meta">15 t · Cemento</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar">LR</div>
+              Luis Rojas · 6782 QRS
+            </div>
+            <span class="status-pill status-cargando"><span class="status-dot"></span>Cargando</span>
+          </div>
+        </div>
+
+        <div class="despacho-card">
+          <div class="despacho-route">
+            <span>Cochabamba</span>
+            <svg class="route-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span>Santa Cruz</span>
+          </div>
+          <div class="despacho-meta">20 t · Chatarra</div>
+          <div class="despacho-footer">
+            <div class="despacho-driver">
+              <div class="driver-avatar" style="background: var(--green-50); color: var(--green-600);">FM</div>
+              Félix Mamani · 7845 TUV
+            </div>
+            <span class="status-pill status-entregado"><span class="status-dot"></span>Entregado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: detail -->
+      <div class="dk-detail-panel">
+        <div class="dk-detail-header">
+          <div>
+            <div class="dk-detail-title">Oruro → Iquique</div>
+            <div class="dk-detail-sub">Despacho #142 · Juan Mendoza · 24 t Cobre · 2426-YDG</div>
+          </div>
+          <span class="status-pill status-frontera"><span class="status-dot"></span>Cruzando frontera</span>
+        </div>
+
+        <!-- Progress -->
+        <div class="detail-status-bar" style="margin-bottom: 24px;">
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 75%;"></div>
+          </div>
+          <div class="progress-labels">
+            <span>Carga</span>
+            <span>Pesaje</span>
+            <span>Ruta</span>
+            <span style="font-weight: 700; color: var(--purple-600);">Frontera</span>
+            <span>Entrega</span>
+          </div>
+        </div>
+
+        <div class="section-title">Timeline del despacho</div>
+
+        <div class="timeline">
+          <div class="timeline-item done">
+            <div class="timeline-time">07:00 · Hoy</div>
+            <div class="timeline-tag tag-origen">Salida de origen</div>
+            <div class="timeline-content">
+              Foto del contenedor siendo cargado
+              <div class="container-mock">
+                <div class="container-body">
+                  <div class="container-text">MSC 2426 YDG</div>
+                  <div class="container-doors"></div>
+                </div>
+                <div class="container-workers">
+                  <div class="worker"></div>
+                  <div class="worker"></div>
+                </div>
+              </div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Clasificado: foto de carga
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item done">
+            <div class="timeline-time">13:30</div>
+            <div class="timeline-tag tag-coord">Actualización</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Nota de voz de Juan</div>
+              <div class="voice-note">
+                <div class="voice-play">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div class="voice-bars">
+                  <span style="height:4px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:10px"></span><span style="height:16px"></span><span style="height:8px"></span><span style="height:14px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:4px"></span><span style="height:8px"></span><span style="height:6px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:2px"></span>
+                </div>
+                <span class="voice-duration">0:08</span>
+              </div>
+              <div class="transcript">"Ya estoy saliendo de la balanza, te mando foto del peso"</div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Transcrito · Intención: actualización
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item done">
+            <div class="timeline-time">13:40</div>
+            <div class="timeline-tag tag-pesaje">Documento de pesaje</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Ticket de balanza</div>
+              <div class="balanza-mock">
+                <h4>BALANZA PACENCIO</h4>
+                <div class="row"><span>Cliente:</span><strong>ADRIAN P.</strong></div>
+                <div class="row"><span>Producto:</span><strong>COBRE</strong></div>
+                <div class="row"><span>Procedencia:</span><strong>ORURO</strong></div>
+                <div class="row"><span>Destino:</span><strong>IQUIQUE</strong></div>
+                <div class="row"><span>Conductor:</span><strong>JUAN MENDOZA</strong></div>
+                <div class="row"><span>Placa:</span><strong>2426-YDG</strong></div>
+                <div class="balanza-peso">
+                  <div class="row"><span>PESO NETO:</span><strong>24.200 kg</strong></div>
+                </div>
+              </div>
+              <div class="info-chip warn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Peso extraído: 24.200 kg · 200 kg sobre lo declarado
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item current">
+            <div class="timeline-time">16:00</div>
+            <div class="timeline-tag tag-demora">Reporte de demora</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Nota de voz de Juan</div>
+              <div class="voice-note">
+                <div class="voice-play">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <div class="voice-bars">
+                  <span style="height:6px"></span><span style="height:10px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:16px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:14px"></span><span style="height:10px"></span><span style="height:16px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:4px"></span><span style="height:8px"></span><span style="height:6px"></span><span style="height:4px"></span><span style="height:3px"></span><span style="height:2px"></span>
+                </div>
+                <span class="voice-duration">0:12</span>
+              </div>
+              <div class="transcript">"Hay fila en Pisiga, voy a tardar unas tres horas más"</div>
+              <div class="info-chip danger">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/></svg>
+                Demora detectada · ETA ajustada +3h
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item done">
+            <div class="timeline-time">21:00</div>
+            <div class="timeline-tag tag-frontera">Documento de frontera</div>
+            <div class="timeline-content">
+              <div style="font-size: 12px; color: var(--ink-500); margin-bottom: 4px;">Sello de salida · Aduana boliviana</div>
+              <div class="seal-mock">
+                <div class="seal-org">ADUANA NACIONAL DE BOLIVIA</div>
+                <div class="seal-title">PISIGA · SALIDA</div>
+                <div class="seal-date">17/04/2026 · 21:04</div>
+                <div class="seal-doc">DOC: 8545263</div>
+              </div>
+              <div class="info-chip success">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Clasificado: sello aduanero
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div><!-- /dk-panel-dashboard -->
+
+      <!-- ====== PANEL: CREAR DESPACHO ====== -->
+      <div class="dk-panel" id="dk-panel-crear">
+        <div style="flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; justify-content: center;">
+          <div style="max-width: 520px; width: 100%;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--ink-100);">
+              <div>
+                <div style="font-size: 20px; font-weight: 800; color: var(--ink-900); letter-spacing: -0.3px;">Nuevo despacho</div>
+                <div style="font-size: 13px; color: var(--ink-500); margin-top: 2px;">Mandá una captura del chat con el transportista</div>
+              </div>
+              <button class="dk-topbar-btn" onclick="showDkPanel('dashboard')" style="padding: 6px 12px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:16px;height:16px;"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Cerrar
+              </button>
+            </div>
+
+            <div style="text-align: center; padding: 4px 0 18px;">
+              <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #25D366, #128C7E); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="white" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+              </div>
+              <div style="font-size: 14px; font-weight: 700; color: var(--ink-900); margin-bottom: 3px;">Manda una captura del chat</div>
+              <div style="font-size: 12px; color: var(--ink-500); line-height: 1.4;">La IA lee la conversación y extrae todos los datos del despacho</div>
+            </div>
+
+            <!-- WA screenshot -->
+            <div class="wa-ss-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              Captura enviada
+            </div>
+            <div class="wa-screenshot">
+              <div class="wa-ss-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                <div class="wa-ss-avatar">JM</div>
+                <div>
+                  <div class="wa-ss-name">Juan Mendoza</div>
+                  <div class="wa-ss-status">en línea</div>
+                </div>
+              </div>
+              <div class="wa-msg sent">
+                Juan, confirmado lo de mañana. 24 toneladas de cobre hasta Iquique, cargamos 7am. ¿Cuál es tu placa?
+                <div class="wa-msg-time">20:14 &#10003;&#10003;</div>
+              </div>
+              <div class="wa-msg-clear"></div>
+              <div class="wa-msg received">
+                <div class="wa-msg-sender">Juan Mendoza</div>
+                Esta bien, 7 en punto estare ahi. Placa 2426-YDG
+                <div class="wa-msg-time">20:16</div>
+              </div>
+              <div class="wa-msg-clear"></div>
+              <div class="wa-msg sent">
+                Dale, cualquier cosa me avisas
+                <div class="wa-msg-time">20:17 &#10003;&#10003;</div>
+              </div>
+              <div class="wa-msg-clear"></div>
+              <div class="wa-ss-overlay"></div>
+            </div>
+
+            <div class="extraction-box" style="margin-top: 16px;">
+              <div class="extraction-title">
+                <span class="extraction-dot"></span>
+                IA procesando captura
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Origen</span>
+                <span class="field-value">Oruro<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Destino</span>
+                <span class="field-value">Iquique, Chile<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Transportista</span>
+                <span class="field-value">Juan Mendoza<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Placa</span>
+                <span class="field-value">2426-YDG<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Carga</span>
+                <span class="field-value">24 t · Cobre<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+              <div class="extracted-field">
+                <span class="field-label">Inicio</span>
+                <span class="field-value">Mañana, 07:00<span class="field-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>
+              </div>
+            </div>
+
+            <div class="missing-warning" style="margin-top: 12px;">
+              <div class="missing-icon">!</div>
+              <div class="missing-text">
+                <strong>Falta un dato</strong>
+                No se detectó el número de teléfono de Juan. ¿Agregar desde contactos?
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 18px;">
+              <button class="secondary-btn" onclick="showDkPanel('dashboard')" style="margin-top: 0; border: 1px solid var(--ink-200); border-radius: var(--radius-md);">Cancelar</button>
+              <button class="primary-btn" onclick="showDkPanel('dashboard')" style="margin-top: 0;">Confirmar y crear despacho</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PANEL: BUSQUEDA ====== -->
+      <div class="dk-panel" id="dk-panel-busqueda">
+        <div style="flex: 1; overflow-y: auto; padding: 24px 28px;">
+          <div style="max-width: 720px;">
+            <div class="search-bar" style="margin-bottom: 14px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--ink-400);"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" value="cobre 2026" placeholder="Buscar por tipo, fecha, transportista..." style="flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--ink-900);font-family:inherit;font-weight:500;">
+            </div>
+
+            <div class="filter-chips" style="margin-bottom: 16px;">
+              <button class="chip active">Pesajes</button>
+              <button class="chip">Frontera</button>
+              <button class="chip">Demoras</button>
+              <button class="chip">Entregas</button>
+              <button class="chip">Daños</button>
+            </div>
+
+            <div class="export-banner" style="margin-bottom: 20px;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--amber-600)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+              <div class="export-text">
+                <strong>32 documentos encontrados</strong>
+                Pesajes de cobre · 2026
+              </div>
+              <button class="export-btn">Exportar</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">24t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #142</div>
+                  <div class="doc-meta">Oruro → Iquique · 24.200 kg · Juan Mendoza<br>17 abril 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">22t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #138</div>
+                  <div class="doc-meta">Oruro → Arica · 22.400 kg · Carlos Quispe<br>03 abril 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">26t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #131</div>
+                  <div class="doc-meta">Oruro → Iquique · 25.800 kg · Mario Condori<br>22 marzo 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">23t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #128</div>
+                  <div class="doc-meta">Oruro → Iquique · 23.100 kg · Juan Mendoza<br>15 marzo 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">24t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #124</div>
+                  <div class="doc-meta">Oruro → Arica · 24.500 kg · Pedro Vargas<br>08 marzo 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+              <div class="doc-result">
+                <div class="doc-thumb" style="padding: 4px; font-size: 5px; line-height: 1.2; background: #FFF8ED; color: #1E3A5F;">
+                  <div style="text-align: center;"><div style="font-weight: 700; font-size: 6px;">BALANZA</div><div>COBRE</div><div style="font-weight: 700;">25t</div></div>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title">Pesaje · Despacho #119</div>
+                  <div class="doc-meta">Oruro → Iquique · 25.100 kg · Félix Mamani<br>28 febrero 2026</div>
+                  <span class="doc-tag" style="background: var(--amber-50); color: var(--amber-600);">PESAJE</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align: center; padding: 16px; font-size: 12px; color: var(--ink-400); font-weight: 500;">
+              26 resultados más · <span style="color: var(--petrol-600); cursor: pointer;">cargar todo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PANEL: ALERTAS ====== -->
+      <div class="dk-panel" id="dk-panel-alertas">
+        <div style="flex: 1; overflow-y: auto; padding: 24px 28px;">
+          <div style="max-width: 720px;">
+            <div class="section-title">Hoy</div>
+
+            <div class="alert-card-full">
+              <div class="alert-header">
+                <div class="alert-icon red">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                </div>
+                <div>
+                  <div class="alert-title">Demora reportada en Pisiga</div>
+                  <div class="alert-time">Hace 5 horas · 16:00</div>
+                </div>
+              </div>
+              <div class="alert-body">Juan Mendoza reportó fila en el paso fronterizo de Pisiga. Tiempo estimado de demora: 3 horas. El estado del despacho fue actualizado automáticamente.</div>
+              <div class="alert-despacho">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                Despacho #142 · Oruro → Iquique
+              </div>
+              <div class="alert-actions">
+                <button class="alert-btn primary">Ver despacho</button>
+                <button class="alert-btn ghost">Marcar leída</button>
+              </div>
+            </div>
+
+            <div class="alert-card-full warn">
+              <div class="alert-header">
+                <div class="alert-icon amber">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                </div>
+                <div>
+                  <div class="alert-title">Sin actualización hace 4 horas</div>
+                  <div class="alert-time">Última señal: 12:30</div>
+                </div>
+              </div>
+              <div class="alert-body">Carlos Quispe no ha enviado mensajes ni ubicación en 4 horas. Su último mensaje fue a las 12:30 desde La Paz. Puede estar en descanso.</div>
+              <div class="alert-despacho">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                Despacho #140 · La Paz → Arica
+              </div>
+              <div class="alert-actions">
+                <button class="alert-btn primary">Contactar chofer</button>
+                <button class="alert-btn ghost">Esperar</button>
+              </div>
+            </div>
+
+            <div class="alert-card-full info">
+              <div class="alert-header">
+                <div class="alert-icon blue">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                </div>
+                <div>
+                  <div class="alert-title">Entrega confirmada</div>
+                  <div class="alert-time">Hace 1 hora · 20:45</div>
+                </div>
+              </div>
+              <div class="alert-body">Félix Mamani confirmó la entrega de 20 t de chatarra en Santa Cruz. Foto de descarga y firma del receptor fueron clasificadas automáticamente.</div>
+              <div class="alert-despacho">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                Despacho #139 · Cochabamba → Santa Cruz
+              </div>
+              <div class="alert-actions">
+                <button class="alert-btn primary">Ver evidencia</button>
+              </div>
+            </div>
+
+            <div class="section-title">Ayer</div>
+
+            <div class="alert-card-full info" style="opacity: 0.65;">
+              <div class="alert-header">
+                <div class="alert-icon blue">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                </div>
+                <div>
+                  <div class="alert-title">Peso no coincide con declarado</div>
+                  <div class="alert-time">Ayer · 14:20</div>
+                </div>
+              </div>
+              <div class="alert-body">Despacho #137: peso detectado en foto de balanza (22.800 kg) difiere del declarado (24.000 kg). Diferencia: -1.200 kg.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PANEL: TRANSPORTISTAS ====== -->
+      <div class="dk-panel" id="dk-panel-transportistas">
+        <div style="flex: 1; overflow-y: auto; padding: 24px 28px;">
+          <div style="max-width: 720px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px;">JM</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Juan Mendoza</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 712 45 678 · 2426-YDG</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">18 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-ruta" style="font-size: 10px;"><span class="status-dot"></span>En ruta</span>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: var(--amber-50); color: var(--amber-600);">CQ</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Carlos Quispe</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 689 12 345 · 3891 BFG</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">12 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-demora" style="font-size: 10px;"><span class="status-dot"></span>Sin señal</span>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: var(--green-50); color: var(--green-600);">MC</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Mario Condori</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 734 56 789 · 4471 JKL</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">22 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-ruta" style="font-size: 10px;"><span class="status-dot"></span>En ruta</span>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: var(--purple-50); color: var(--purple-600);">PV</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Pedro Vargas</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 756 78 901 · 5623 MNP</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">15 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-frontera" style="font-size: 10px;"><span class="status-dot"></span>Frontera</span>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px;">LR</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Luis Rojas</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 778 90 123 · 6782 QRS</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">8 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-cargando" style="font-size: 10px;"><span class="status-dot"></span>Cargando</span>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-xs);">
+                <div class="driver-avatar" style="width: 40px; height: 40px; font-size: 14px; border-radius: 10px; background: var(--green-50); color: var(--green-600);">FM</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Félix Mamani</div>
+                  <div style="font-size: 11px; color: var(--ink-500);">+591 790 12 345 · 7845 TUV</div>
+                  <div style="font-size: 11px; color: var(--ink-400); margin-top: 2px;">31 despachos · Último: hoy</div>
+                </div>
+                <span class="status-pill status-entregado" style="font-size: 10px;"><span class="status-dot"></span>Disponible</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PANEL: REPORTES ====== -->
+      <div class="dk-panel" id="dk-panel-reportes">
+        <div style="flex: 1; overflow-y: auto; padding: 24px 28px;">
+          <div style="max-width: 720px;">
+            <!-- Summary stats -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px;">
+              <div class="metric" style="padding: 16px 12px;">
+                <div class="metric-value">247</div>
+                <div class="metric-label">Total despachos</div>
+              </div>
+              <div class="metric" style="padding: 16px 12px;">
+                <div class="metric-value" style="color: var(--green-600);">238</div>
+                <div class="metric-label">Entregados</div>
+              </div>
+              <div class="metric" style="padding: 16px 12px;">
+                <div class="metric-value" style="color: var(--amber-600);">5.890t</div>
+                <div class="metric-label">Carga total</div>
+              </div>
+              <div class="metric" style="padding: 16px 12px;">
+                <div class="metric-value">96%</div>
+                <div class="metric-label">Tasa entrega</div>
+              </div>
+            </div>
+
+            <div class="section-title">Exportar reportes</div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-xs); cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--amber-50); color: var(--amber-600); display: flex; align-items: center; justify-content: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+                  </div>
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Despachos</div>
+                </div>
+                <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">Listado completo con fechas, transportistas, pesos y estados. Ideal para auditoría.</div>
+                <button class="export-btn" style="margin-top: 12px;">Exportar Excel</button>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-xs); cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--petrol-50); color: var(--petrol-600); display: flex; align-items: center; justify-content: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                  </div>
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Pesajes</div>
+                </div>
+                <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">Todos los tickets de balanza con peso extraído, transportista y comparación vs declarado.</div>
+                <button class="export-btn" style="margin-top: 12px;">Exportar PDF</button>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-xs); cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--red-50); color: var(--red-500); display: flex; align-items: center; justify-content: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                  </div>
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Incidentes</div>
+                </div>
+                <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">Demoras, diferencias de peso y alertas con detalle de cada caso.</div>
+                <button class="export-btn" style="margin-top: 12px;">Exportar PDF</button>
+              </div>
+              <div style="background: var(--surface); border: 1px solid var(--ink-100); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-xs); cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--purple-50); color: var(--purple-600); display: flex; align-items: center; justify-content: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                  </div>
+                  <div style="font-size: 14px; font-weight: 700; color: var(--ink-900);">Frontera</div>
+                </div>
+                <div style="font-size: 12px; color: var(--ink-500); line-height: 1.5;">Documentos aduaneros, sellos de salida/entrada y tiempos de cruce.</div>
+                <button class="export-btn" style="margin-top: 12px;">Exportar PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- /desktop -->
+
+<!-- Desktop controls (below desktop view) -->
+<div class="desktop-controls" id="desktop-controls" style="display: none;">
+  <div class="view-toggle" id="view-toggle-dk">
+    <button class="view-toggle-btn" id="btn-mobile-dk" onclick="toggleView('mobile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      Móvil
+    </button>
+    <button class="view-toggle-btn active" id="btn-desktop-dk" onclick="toggleView('desktop')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Escritorio
+    </button>
+  </div>
+
+  <button class="theme-toggle" id="theme-toggle-dk" onclick="toggleTheme()">
+    <div class="theme-toggle-track">
+      <div class="theme-toggle-thumb">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="#F0A030" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="#5A9BD4" stroke-width="2.5" stroke-linecap="round" style="display:none;"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </div>
+    </div>
+    <span class="theme-label">Modo oscuro</span>
+  </button>
+</div>
+
+<script>
+function toggleView(mode) {
+  const mobileLayout = document.getElementById('mobile-layout');
+  const desktop = document.getElementById('desktop-wrapper');
+  const dkControls = document.getElementById('desktop-controls');
+  const brand = document.querySelector('.brand-header');
+  // Update all toggle buttons
+  document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
+  if (mode === 'desktop') {
+    mobileLayout.style.display = 'none';
+    desktop.classList.add('active');
+    dkControls.style.display = '';
+    brand.style.display = 'none';
+    document.querySelectorAll('[id$="-desktop"], [id$="-desktop-dk"]').forEach(b => b.classList.add('active'));
+    document.getElementById('btn-desktop').classList.add('active');
+    document.getElementById('btn-desktop-dk').classList.add('active');
+  } else {
+    mobileLayout.style.display = '';
+    desktop.classList.remove('active');
+    dkControls.style.display = 'none';
+    brand.style.display = '';
+    document.getElementById('btn-mobile').classList.add('active');
+    document.getElementById('btn-mobile-dk').classList.add('active');
+  }
+}
+
+function showDkPanel(name) {
+  document.querySelectorAll('.dk-nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  // Show/hide panels
+  document.querySelectorAll('.dk-panel').forEach(p => p.classList.remove('dk-active'));
+  const panel = document.getElementById('dk-panel-' + name);
+  if (panel) panel.classList.add('dk-active');
+  // Update topbar title
+  const titles = {
+    dashboard: ['Dashboard', 'Lunes 17 de abril · 6 despachos activos'],
+    crear: ['Nuevo despacho', 'Manda una captura de WhatsApp'],
+    busqueda: ['Buscar', 'Todos los documentos organizados'],
+    alertas: ['Alertas', '3 pendientes hoy'],
+    transportistas: ['Transportistas', '12 registrados'],
+    reportes: ['Reportes', 'Exportar datos y generar informes']
+  };
+  const t = titles[name] || titles.dashboard;
+  document.getElementById('dk-topbar-title').textContent = t[0];
+  document.getElementById('dk-topbar-sub').textContent = t[1];
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  // Update all theme toggles
+  document.querySelectorAll('.theme-label').forEach(l => {
+    l.textContent = isDark ? 'Modo oscuro' : 'Modo claro';
+  });
+  document.querySelectorAll('.icon-sun').forEach(s => {
+    s.style.display = isDark ? '' : 'none';
+  });
+  document.querySelectorAll('.icon-moon').forEach(m => {
+    m.style.display = isDark ? 'none' : '';
+  });
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn[data-tab="' + name + '"]').forEach(b => b.classList.add('active'));
+  // Update bottom nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { dashboard: 0, crear: 0, detalle: 0, busqueda: 1, alertas: 2, perfil: 3 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navItems[navMap[name]]) navItems[navMap[name]].classList.add('active');
+  // Scroll to top
+  document.querySelectorAll('.app-content').forEach(c => c.scrollTop = 0);
+}
+</script>
+
+</body>
+</html>
